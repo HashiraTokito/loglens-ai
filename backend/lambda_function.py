@@ -77,7 +77,7 @@ def lambda_handler(event, context):
         return _response(200, {"ok": True})
 
     # GET /incidents — Return recent incident history from DynamoDB
-    if method == "GET" and "incidents" in path:
+    if method == "GET":
         try:
             table = ddb.Table(DDB_TABLE)
             items = table.scan(Limit=20).get("Items", [])
