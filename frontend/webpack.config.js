@@ -19,7 +19,8 @@ export default {
           options: {
             presets: [
               "@babel/preset-env",
-              ["@babel/preset-react", { runtime: "automatic" }],
+              // production-safe JSX transform: never emit the dev-only jsxDEV path
+              ["@babel/preset-react", { runtime: "automatic", development: false }],
             ],
           },
         },
