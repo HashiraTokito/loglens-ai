@@ -154,7 +154,8 @@ export default function App() {
   const [modeOverride, setModeOverride] = useState(null);
   const atmo = modeOverride || autoMode;
 
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const progressBarRef = useRef(null);
+  const lastAutoModeRef = useRef("snow");
 
   const [result, setResult] = useState(null);
   const [incidents, setIncidents] = useState([]);
@@ -170,7 +171,7 @@ export default function App() {
   const streamTimerRef = useRef(null);
   const streamBufRef = useRef([]);
 
-  /* -------------------------------------------- scroll-driven UI state */
+  /* -------------------------------------------- scroll-driven UI state (zero React re-renders on scroll) */
   useEffect(() => {
     let ticking = false;
     const onScroll = () => {
@@ -180,15 +181,19 @@ export default function App() {
         ticking = false;
         const doc = document.documentElement;
         const max = doc.scrollHeight - window.innerHeight;
-        setScrollProgress(max > 0 ? Math.min(1, window.scrollY / max) : 0);
+        const pct = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+        if (progressBarRef.current) {
+          progressBarRef.current.style.transform = `scaleX(${pct})`;
+        }
 
-        // Cross-fade snow -> fire as the Command Center section approaches.
+        // Cross-fade snow -> fire only when crossing the section boundary.
         const cc = document.getElementById("command-center");
-        if (cc) {
-          const top = cc.getBoundingClientRect().top;
-          setAutoMode(top < window.innerHeight * 0.45 ? "fire" : "snow");
-        } else {
-          setAutoMode(window.scrollY > window.innerHeight * 0.5 ? "fire" : "snow");
+        const nextMode = cc
+          ? (cc.getBoundingClientRect().top < window.innerHeight * 0.45 ? "fire" : "snow")
+          : (window.scrollY > window.innerHeight * 0.5 ? "fire" : "snow");
+        if (nextMode !== lastAutoModeRef.current) {
+          lastAutoModeRef.current = nextMode;
+          setAutoMode(nextMode);
         }
       });
     };
@@ -400,8 +405,9 @@ export default function App() {
       <WinterAtmosphere mode={atmo} />
 
       <div
+        ref={progressBarRef}
         className="scroll-progress"
-        style={{ width: `${Math.round(scrollProgress * 100)}%` }}
+        style={{ width: "100%", transform: "scaleX(0)", transformOrigin: "left center", willChange: "transform" }}
         aria-hidden="true"
       />
 
