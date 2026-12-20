@@ -1,6 +1,23 @@
-# LogLens AI — Winter On-Call Relief
+<div align="center">
 
-> Silence 2 AM winter outages before your cocoa cools.
+# ❄️ LogLens AI — Winter On-Call Relief
+
+**Silence 2 AM winter outages before your cocoa cools.**  
+*Serverless Drain Log Compression + Amazon Bedrock Root-Cause Debugger built on AWS (`ap-southeast-2`)*
+
+[![Live Demo](https://img.shields.io/badge/🚀_Live_Demo-AWS_Amplify-0284c7?style=for-the-badge)](https://loglens-ai.amplify.app)
+[![Live API](https://img.shields.io/badge/⚡_Live_API-API_Gateway-f59e0b?style=for-the-badge)](https://ej81930wlf.execute-api.ap-southeast-2.amazonaws.com/default/LogLensBackend)
+[![AWS Services](https://img.shields.io/badge/☁️_AWS-7_Serverless_Services-FF9900?style=for-the-badge&logo=amazonwebservices&logoColor=white)](#aws-architecture-ap-southeast-2)
+[![Token Savings](https://img.shields.io/badge/📉_LLM_Tokens_Saved-72%25–80.6%25-10b981?style=for-the-badge)](#measurable-engineering-benchmarks)
+
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)](backend/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](frontend/)
+[![React Flow](https://img.shields.io/badge/React_Flow-Causal_Graph-ff0072?style=flat-square)](frontend/src/components/CausalGraph.jsx)
+[![WeMakeDevs Winter Hacks](https://img.shields.io/badge/WeMakeDevs-Winter_Hacks_2026-6366f1?style=flat-square)](https://www.wemakedevs.org/aws/winter)
+
+</div>
+
+---
 
 - **Live Demo:** https://loglens-ai.amplify.app
 - **Live AWS API Endpoint:** https://ej81930wlf.execute-api.ap-southeast-2.amazonaws.com/default/LogLensBackend
