@@ -1,0 +1,11 @@
+# Archive artifacts
+backend.zip
+
+# Frontend build output
+frontend/dist/
+
+# Dependencies
+frontend/node_modules/
+
+# Environment / secrets
+.env
