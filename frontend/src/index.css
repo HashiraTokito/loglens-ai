@@ -554,9 +554,14 @@ body {
 html { scroll-behavior: smooth; }
 
 .page-section {
+  position: relative;
+  z-index: 2;
   scroll-margin-top: 96px;
   margin-bottom: 40px;
 }
+
+/* Footer also sits above the ambient canvas, never beneath its particles. */
+.footer { position: relative; z-index: 2; }
 
 .incidents-section { max-width: 1220px; margin: 0 auto 40px; }
 

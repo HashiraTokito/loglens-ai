@@ -224,8 +224,9 @@ export default function App() {
       io.disconnect();
       root.classList.remove("reveal-on");
     };
-    // Re-run when new result/incident cards mount so they also reveal.
-  }, [incidents.length, result, streaming, streamLines.length]);
+    // Re-run only when new result/incident cards mount (not on every streamed
+    // log line) so the observer is not torn down and rebuilt mid-animation.
+  }, [incidents.length, result]);
 
   const scrollToSection = useCallback((id) => {
     const el = document.getElementById(id);
