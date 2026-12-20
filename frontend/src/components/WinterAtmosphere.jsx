@@ -17,9 +17,9 @@ import { useEffect, useRef } from "react";
 
 const TAU = Math.PI * 2;
 
-const MAX_SNOW = 40;
-const MAX_EMBERS = 35;
-const DPR_CAP = 1.5;
+const MAX_SNOW = 20;
+const MAX_EMBERS = 18;
+const DPR_CAP = 1;
 
 function prefersReducedMotion() {
   try {
@@ -170,6 +170,10 @@ export default function WinterAtmosphere({ mode = "snow" }) {
     window.addEventListener("resize", resize);
 
     const frame = (now) => {
+      if (now - last < 32) {
+        rafRef.current = window.requestAnimationFrame(frame);
+        return;
+      }
       const dt = Math.min(0.05, (now - last) / 1000); // clamp for tab switches
       last = now;
       ctx.clearRect(0, 0, w, h);
