@@ -4,8 +4,9 @@ import HtmlWebpackPlugin from "html-webpack-plugin";
 export default {
   entry: "./src/main.jsx",
   output: {
+    publicPath: "/",
     path: path.resolve(process.cwd(), "dist"),
-    filename: "bundle.js",
+    filename: "bundle.[contenthash].js",
     clean: true,
   },
   module: {
