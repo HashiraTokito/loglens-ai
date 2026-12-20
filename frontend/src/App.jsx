@@ -199,28 +199,31 @@ export default function App() {
 
   /* -------------------------------------------- scroll-reveal animations */
   useEffect(() => {
-    const reveal = () => {
-      const els = Array.from(document.querySelectorAll("[data-reveal]"));
-      if (!("IntersectionObserver" in window)) {
-        els.forEach((el) => el.classList.add("revealed"));
-        return () => {};
-      }
-      const io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("revealed");
-              io.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
-      );
-      els.forEach((el) => io.observe(el));
-      return () => io.disconnect();
+    // Arm the hidden reveal state ONLY now that the observer is about to run,
+    // and guarantee the hero never depends on it (hero has no data-reveal).
+    const root = document.documentElement;
+    root.classList.add("reveal-on");
+    const els = Array.from(document.querySelectorAll("[data-reveal]"));
+    if (!("IntersectionObserver" in window)) {
+      els.forEach((el) => el.classList.add("revealed"));
+      return () => root.classList.remove("reveal-on");
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("revealed");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => {
+      io.disconnect();
+      root.classList.remove("reveal-on");
     };
-    const cleanup = reveal();
-    return cleanup;
     // Re-run when new result/incident cards mount so they also reveal.
   }, [incidents.length, result, streaming, streamLines.length]);
 
@@ -461,7 +464,8 @@ export default function App() {
       {/* ------------------------------------------------ Welcome section */}
       <section id="welcome" className="page-section">
         <div className="view-welcome">
-          <section className="hero glass" data-reveal>
+          {/* Hero is intentionally NOT data-reveal: it must be visible on first paint. */}
+          <section className="hero glass">
             <span className="hero-eyebrow">❄️ Winter On-Call Relief · Serverless SaaS</span>
             <h1 className="hero-title">
               <span className="gradient-text">
