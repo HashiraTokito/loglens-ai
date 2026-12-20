@@ -1,0 +1,121 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  LogLens AI — Winter On-Call Relief
+  Event-driven serverless log compression (Drain) + Amazon Bedrock root-cause debugger on AWS.
+
+Parameters:
+  AlertEmail:
+    Type: String
+    Default: anikhapadala@gmail.com
+    Description: Email address subscribed to P1/P2 critical outage alerts via Amazon SNS.
+  PreferredBedrockModel:
+    Type: String
+    Default: global.amazon.nova-2-lite-v1:0
+    Description: Amazon Bedrock inference profile / model ID.
+
+Globals:
+  Function:
+    Timeout: 30
+    Runtime: python3.12
+    MemorySize: 256
+
+Resources:
+  LogLensRawLogsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  LogLensIncidentsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: LogLensIncidents
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: incidentId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: incidentId
+          KeyType: HASH
+
+  LogLensCriticalAlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: LogLensCriticalAlerts
+
+  LogLensAlertSubscription:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: !Ref LogLensCriticalAlertsTopic
+      Protocol: email
+      Endpoint: !Ref AlertEmail
+
+  LogLensHttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins:
+          - "*"
+        AllowHeaders:
+          - content-type
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+
+  LogLensBackendFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: LogLensBackend
+      CodeUri: backend/
+      Handler: lambda_function.lambda_handler
+      Environment:
+        Variables:
+          S3_BUCKET: !Ref LogLensRawLogsBucket
+          DDB_TABLE: !Ref LogLensIncidentsTable
+          SNS_TOPIC_ARN: !Ref LogLensCriticalAlertsTopic
+          BEDROCK_MODEL_ID: !Ref PreferredBedrockModel
+      Policies:
+        - S3CrudPolicy:
+            BucketName: !Ref LogLensRawLogsBucket
+        - DynamoDBCrudPolicy:
+            TableName: !Ref LogLensIncidentsTable
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt LogLensCriticalAlertsTopic.TopicName
+        - Statement:
+            - Sid: BedrockInvoke
+              Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+              Resource: "*"
+      Events:
+        AnalyzePost:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref LogLensHttpApi
+            Path: /LogLensBackend
+            Method: POST
+        IncidentsGet:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref LogLensHttpApi
+            Path: /LogLensBackend
+            Method: GET
+
+Outputs:
+  ApiEndpoint:
+    Description: Live HTTP API Gateway endpoint for LogLens AI
+    Value: !Sub "https://${LogLensHttpApi}.execute-api.${AWS::Region}.amazonaws.com/LogLensBackend"
+  RawLogsBucketName:
+    Description: Private Amazon S3 bucket archiving raw logs
+    Value: !Ref LogLensRawLogsBucket
+  IncidentsTableName:
+    Description: Amazon DynamoDB table storing structured incident reports
+    Value: !Ref LogLensIncidentsTable
+  AlertsTopicArn:
+    Description: Amazon SNS topic ARN for P1/P2 critical outage emails
+    Value: !Ref LogLensCriticalAlertsTopic
